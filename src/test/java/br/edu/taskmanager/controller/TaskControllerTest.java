@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -33,6 +34,74 @@ class TaskControllerTest {
 
     @MockitoBean
     private TaskService service;
+
+    @Test
+    void shouldListTasksWithoutFilters() throws Exception {
+        when(service.findAll(null, null)).thenReturn(java.util.List.of());
+
+        mockMvc.perform(get("/api/tasks"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        verify(service).findAll(null, null);
+    }
+
+    @Test
+    void shouldListTasksUsingTitleAndStatusFilters() throws Exception {
+        when(service.findAll("copilot", TaskStatus.PENDING))
+                .thenReturn(java.util.List.of(new TaskResponse(1L, "GitHub Copilot", null, TaskStatus.PENDING, TaskPriority.LOW)));
+
+        mockMvc.perform(get("/api/tasks").param("title", "copilot").param("status", "PENDING"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("GitHub Copilot"))
+                .andExpect(jsonPath("$[0].status").value("PENDING"));
+
+        verify(service).findAll("copilot", TaskStatus.PENDING);
+    }
+
+    @Test
+    void shouldListTasksUsingTitleFilterAlone() throws Exception {
+        when(service.findAll("copilot", null)).thenReturn(java.util.List.of());
+
+        mockMvc.perform(get("/api/tasks").param("title", "copilot"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        verify(service).findAll("copilot", null);
+    }
+
+    @Test
+    void shouldListTasksUsingStatusFilterAlone() throws Exception {
+        when(service.findAll(null, TaskStatus.PENDING)).thenReturn(java.util.List.of());
+
+        mockMvc.perform(get("/api/tasks").param("status", "PENDING"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        verify(service).findAll(null, TaskStatus.PENDING);
+    }
+
+    @Test
+    void shouldTreatEmptyStatusAsNoFilter() throws Exception {
+        when(service.findAll(null, null)).thenReturn(java.util.List.of());
+
+        mockMvc.perform(get("/api/tasks").param("status", ""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        verify(service).findAll(null, null);
+    }
+
+    @Test
+    void shouldReturnApiErrorWhenStatusIsUnknown() throws Exception {
+        mockMvc.perform(get("/api/tasks").param("status", "UNKNOWN"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Parâmetro inválido"))
+                .andExpect(jsonPath("$.errors.status").value("Valor inválido"));
+
+        verifyNoInteractions(service);
+    }
 
     @Test
     void shouldCreateTaskWithPriorityAndReturn201() throws Exception {

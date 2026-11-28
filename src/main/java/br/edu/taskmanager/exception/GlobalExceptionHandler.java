@@ -1,6 +1,6 @@
 package br.edu.taskmanager.exception;
 import java.time.Instant; import java.util.LinkedHashMap; import java.util.Map;
-import org.springframework.http.*; import org.springframework.http.converter.HttpMessageNotReadableException; import org.springframework.web.bind.MethodArgumentNotValidException; import org.springframework.web.bind.annotation.*;
+import org.springframework.http.*; import org.springframework.http.converter.HttpMessageNotReadableException; import org.springframework.web.bind.MethodArgumentNotValidException; import org.springframework.web.bind.annotation.*; import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
  @ExceptionHandler(TaskNotFoundException.class)
@@ -9,4 +9,6 @@ public class GlobalExceptionHandler {
  ResponseEntity<ApiError> invalid(MethodArgumentNotValidException ex){Map<String,String> errors=new LinkedHashMap<>();ex.getBindingResult().getFieldErrors().forEach(e->errors.putIfAbsent(e.getField(),e.getDefaultMessage()));return ResponseEntity.badRequest().body(new ApiError(Instant.now(),400,"Dados inválidos",errors));}
  @ExceptionHandler(HttpMessageNotReadableException.class)
  ResponseEntity<ApiError> unreadable(HttpMessageNotReadableException ex){return ResponseEntity.badRequest().body(new ApiError(Instant.now(),400,"JSON inválido ou contém valor não permitido",Map.of()));}
+ @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+ ResponseEntity<ApiError> invalidParameter(MethodArgumentTypeMismatchException ex){return ResponseEntity.badRequest().body(new ApiError(Instant.now(),400,"Parâmetro inválido",Map.of(ex.getName(),"Valor inválido")));}
 }
