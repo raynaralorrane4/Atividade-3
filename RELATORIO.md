@@ -8,7 +8,7 @@ Raynara Lorrane Silva Alves
 "Leia AGENTS.md e .github/copilot-instructions.md. Não altere arquivos. Explique a arquitetura do projeto, as regras de domínio e quando cada Skill deve ser usada."
 Resumo: o Copilot descreveu as camadas Controller → Service → Repository → H2, as regras de domínio e as 4 Skills (backend-java, frontend, testing, code-review). Conferi com o código e estava correto.
 
-**Prompt 2 – Fluxo do POST /api/tasks**
+**Prompt 2 – Fluxo do POST /api/task**
 "Use as regras de AGENTS.md e a Skill backend-java. Não altere arquivos. Explique o fluxo completo de POST /api/tasks, do JSON recebido até a gravação no H2, citando as classes envolvidas."
 Resumo: descreveu o caminho desde @RequestBody/@Valid em TaskController, a validação do TaskRequest, TaskService.create com @Transactional, repository.save, conversão para TaskResponse e resposta 201 com header Location.
 
@@ -32,6 +32,8 @@ Novo enum TaskPriority (LOW, MEDIUM, HIGH); campo obrigatório em Task, TaskRequ
 - O plano dizia "possivelmente ampliar" o GlobalExceptionHandler. Verifiquei que ele só tratava TaskNotFoundException e MethodArgumentNotValidException, então um JSON com prioridade desconhecida geraria um erro fora do padrão ApiError. Exigi o tratamento.
 - O plano deixava os testes de controller como opcionais. Como a validação (@NotNull → 400) só acontece na camada web, exigi o @WebMvcTest.
 - O plano citava "prioridade nula" como teste de service, mas o service não passa pelo Bean Validation, então esse caso foi testado no controller.
+
+O Copilot não identificou o erro porque a alteração ainda não estava salva no arquivo, e propôs persistir o H2 em arquivo. Rejeitei, porque não tinha relação com a falha e ampliava o escopo.
 
 ## Evidências de testes
 mvn test: BUILD SUCCESS, 10 testes passando (testes de service adaptados e 6 cenários MVC: 201, 200 e 400 para prioridade ausente e desconhecida em POST e PUT).
