@@ -20,6 +20,7 @@ Controller -> Service -> Repository -> H2
 ## Contrato
 Base: `/api/tasks`
 - GET `/api/tasks`
+- GET `/api/tasks?title={title}&status={status}` (parâmetros opcionais; título parcial sem diferenciar maiúsculas/minúsculas)
 - GET `/api/tasks/{id}`
 - POST `/api/tasks`
 - PUT `/api/tasks/{id}`
@@ -29,6 +30,7 @@ Base: `/api/tasks`
 - title: obrigatório, entre 3 e 100 caracteres.
 - description: máximo de 500 caracteres.
 - status: PENDING, IN_PROGRESS ou DONE.
+- priority: obrigatória; LOW, MEDIUM ou HIGH.
 
 ## Segurança e qualidade
 - Nunca incluir segredos ou credenciais.
